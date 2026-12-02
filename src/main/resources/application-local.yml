@@ -1,0 +1,43 @@
+spring:
+  docker:
+    compose:
+      enabled: true
+      file: docker-compose.local.yml
+      lifecycle-management: start-only
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dev
+    username: postgres
+    password: postgres
+
+  mail:
+    host: localhost
+    port: 1025
+    username: admin
+    password: admin
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+app:
+  live-coding:
+    editor-websocket-url-template: ws://localhost:5173/ws/interviews/%s
+  livekit:
+    recording:
+      template-url: http://localhost:5173/recorder
+      s3:
+        endpoint: http://localhost:3900
+        access-key: "GK00000000000000000000000000000001"
+        secret-key: "0000000000000000000000000000000000000000000000000000000000000001"
+
+storage:
+  s3:
+    bucket: itmo-team-files
+    endpoint: http://localhost:3900
+    region: garage
+    access-key: "GK00000000000000000000000000000001"
+    secret-key: "0000000000000000000000000000000000000000000000000000000000000001"
+    path-style-access-enabled: true

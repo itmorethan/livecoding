@@ -1,0 +1,86 @@
+spring:
+  application:
+    name: itmo-team-livecoding
+
+  profiles:
+    default: dev
+
+  docker:
+    compose:
+      enabled: false
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  task:
+    scheduling:
+      pool:
+        size: 4
+
+server:
+  port: 8081
+  shutdown: graceful
+
+security:
+  jwt:
+    secret: "very-secret-token-must-be-at-least-32-bytes-long"
+    recorder-secret: "${RECORDER_TOKEN_SECRET:very-secret-recorder-token-at-least-32-bytes}"
+
+app:
+  live-coding:
+    room-opens-before: 15m
+    extension-min-minutes: 5
+    extension-max-total-minutes: 60
+    missing-participant-grace: 5m
+    ending-notice: 5m
+    retention: 30d
+    media-server-url: "${LIVEKIT_URL:ws://localhost:7880}"
+    editor-websocket-url-template: "${EDITOR_WS_URL_TEMPLATE:ws://localhost:8081/ws/interviews/%s}"
+    editor:
+      max-document-length: 131072
+      history-tail-size: 500
+      max-resync-operations: 5000
+      idle-timeout: 60s
+      max-message-size: 262144
+      max-violations: 20
+      send-time-limit: 10s
+      send-buffer-size: 1048576
+      allowed-origins:
+        - "http://localhost:*"
+        - "https://itmorethan.team"
+    schedule:
+      close-rooms-delay: 30s
+      session-ending-delay: 10s
+      reminders-delay: 60s
+      expiration-cron: "0 0 4 * * *"
+
+  livekit:
+    api-url: "${LIVEKIT_API_URL:http://localhost:7880}"
+    api-key: "${LIVEKIT_API_KEY:devkey}"
+    api-secret: "${LIVEKIT_API_SECRET:devsecret-must-be-at-least-32-characters}"
+    token-ttl: 10m
+    recording:
+      enabled: true
+      layout: grid
+      template-url: "${LIVEKIT_RECORDING_TEMPLATE_URL:}"
+      filepath: "interviews/{interviewId}/video/{time}.mp4"
+      width: 1280
+      height: 720
+      framerate: 24
+      video-bitrate: 1500
+      audio-bitrate: 96
+      s3:
+        bucket: itmo-team-files
+        endpoint: "${LIVEKIT_RECORDING_S3_ENDPOINT:http://localhost:3900}"
+        region: garage
+        access-key: "${LIVEKIT_RECORDING_S3_ACCESS_KEY:}"
+        secret-key: "${LIVEKIT_RECORDING_S3_SECRET_KEY:}"
+        force-path-style: true
