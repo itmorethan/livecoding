@@ -57,6 +57,7 @@ class EditorSessionService(
                 if (room.evicted) {
                     return@withLock null
                 }
+
                 if (room.closed || !isOpen(interviewRepository.findById(interviewId), clock.instant())) {
                     throw InterviewRoomClosedException()
                 }

@@ -11,7 +11,7 @@ import javax.crypto.SecretKey
 
 @Component
 class RecorderTokenService(
-    properties: JwtProperties,
+    properties: RecorderTokenProperties,
 ) {
     private val key: SecretKey = Keys.hmacShaKeyFor(properties.recorderSecret.toByteArray(StandardCharsets.UTF_8))
 

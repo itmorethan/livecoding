@@ -9,19 +9,20 @@ import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Component
 import org.springframework.web.socket.WebSocketHandler
 import org.springframework.web.socket.server.HandshakeInterceptor
+import ru.ifmo.se.common.security.jwt.AccessTokenCodec
+import ru.ifmo.se.common.security.jwt.AccessTokenResolver
 import ru.ifmo.se.livecoding.application.editor.EditorAccessService
 import ru.ifmo.se.livecoding.application.editor.EditorPrincipal
 import ru.ifmo.se.livecoding.domain.common.DomainConflictException
 import ru.ifmo.se.livecoding.domain.common.DomainNotFoundException
 import ru.ifmo.se.livecoding.domain.interview.InterviewId
-import ru.ifmo.se.livecoding.infrastructure.security.jwt.AccessTokenResolver
-import ru.ifmo.se.livecoding.infrastructure.security.jwt.JwtAccessTokenParser
+import ru.ifmo.se.livecoding.domain.person.PersonId
 import ru.ifmo.se.livecoding.infrastructure.security.jwt.RecorderTokenService
 
 @Component
 class EditorHandshakeInterceptor(
     private val editorAccessService: EditorAccessService,
-    private val jwtAccessTokenParser: JwtAccessTokenParser,
+    private val accessTokenCodec: AccessTokenCodec,
     private val recorderTokenService: RecorderTokenService,
 ) : HandshakeInterceptor {
     override fun beforeHandshake(
@@ -85,8 +86,8 @@ class EditorHandshakeInterceptor(
         }
         return AccessTokenResolver
             .resolve(request)
-            ?.let(jwtAccessTokenParser::validateAndGetPersonId)
-            ?.let(EditorPrincipal::Participant)
+            ?.let(accessTokenCodec::parse)
+            ?.let { EditorPrincipal.Participant(PersonId(it.personId)) }
     }
 
     companion object {

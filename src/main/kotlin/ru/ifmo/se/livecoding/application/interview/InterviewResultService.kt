@@ -1,6 +1,7 @@
 package ru.ifmo.se.livecoding.application.interview
 
 import org.springframework.stereotype.Service
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.livecoding.domain.interview.Interview
 import ru.ifmo.se.livecoding.domain.interview.InterviewCodeNotFoundException
 import ru.ifmo.se.livecoding.domain.interview.InterviewId
@@ -16,6 +17,7 @@ import ru.ifmo.se.livecoding.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.livecoding.domain.vacancy.VacancyRepository
 
 @Service
+@ReadOnlyDataAccess
 class InterviewResultService(
     private val interviewRepository: InterviewRepository,
     private val vacancyRepository: VacancyRepository,

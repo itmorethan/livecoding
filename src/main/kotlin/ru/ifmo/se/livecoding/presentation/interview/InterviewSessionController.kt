@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import ru.ifmo.se.common.security.RequiresRole
 import ru.ifmo.se.livecoding.application.interview.ExtendInterviewCommand
 import ru.ifmo.se.livecoding.application.interview.InterviewResultService
 import ru.ifmo.se.livecoding.application.interview.InterviewSessionService
@@ -20,7 +21,6 @@ import ru.ifmo.se.livecoding.application.interview.UpdateInterviewStatusCommand
 import ru.ifmo.se.livecoding.domain.interview.InterviewId
 import ru.ifmo.se.livecoding.domain.person.Person
 import ru.ifmo.se.livecoding.domain.person.PersonRole
-import ru.ifmo.se.livecoding.infrastructure.security.annotation.RequiresRole
 import java.net.URI
 import java.util.UUID
 

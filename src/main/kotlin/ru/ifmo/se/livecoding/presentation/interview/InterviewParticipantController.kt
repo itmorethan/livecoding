@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import ru.ifmo.se.common.security.RequiresRole
 import ru.ifmo.se.livecoding.application.interview.InterviewParticipantService
 import ru.ifmo.se.livecoding.application.interview.InviteParticipantCommand
 import ru.ifmo.se.livecoding.application.interview.RemoveParticipantCommand
@@ -15,7 +16,6 @@ import ru.ifmo.se.livecoding.domain.interview.InterviewId
 import ru.ifmo.se.livecoding.domain.person.Person
 import ru.ifmo.se.livecoding.domain.person.PersonId
 import ru.ifmo.se.livecoding.domain.person.PersonRole
-import ru.ifmo.se.livecoding.infrastructure.security.annotation.RequiresRole
 import java.util.UUID
 
 @RestController

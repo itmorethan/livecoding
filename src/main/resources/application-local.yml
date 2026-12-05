@@ -6,9 +6,16 @@ spring:
       lifecycle-management: start-only
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/dev
-    username: postgres
-    password: postgres
+    master:
+      jdbc-url: jdbc:postgresql://localhost:5432/dev
+      username: postgres
+      password: postgres
+      pool-name: HikariPool-Master
+    slave:
+      jdbc-url: jdbc:postgresql://localhost:5432/dev
+      username: postgres
+      password: postgres
+      pool-name: HikariPool-Slave
 
   mail:
     host: localhost

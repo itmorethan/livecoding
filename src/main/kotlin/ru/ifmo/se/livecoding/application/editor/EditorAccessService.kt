@@ -44,6 +44,7 @@ class EditorAccessService(
         if (interview.status != InterviewStatus.SCHEDULED || interview.endedAt != null || !now.isBefore(interview.scheduledEnd)) {
             throw InterviewRoomClosedException()
         }
+
         val opensAt = interview.scheduledStart.minus(liveCodingSettings.roomOpensBefore)
         if (now.isBefore(opensAt)) {
             throw InterviewRoomNotOpenException(opensAt)
