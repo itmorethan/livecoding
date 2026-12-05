@@ -30,6 +30,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Lint, test, and build fat JAR
+        env:
+          GPR_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
         run: ./gradlew ktlintCheck test bootJar
 
       - name: Publish fat JAR to GitHub Release

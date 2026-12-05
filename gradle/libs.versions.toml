@@ -1,5 +1,6 @@
 [versions]
-java = "25"
+java = "21"
+common = "0.1.1"
 kotlin = "2.4.21"
 spring-boot = "4.1.2"
 spring-dependency-management = "1.1.7"
@@ -24,6 +25,7 @@ jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" 
 postgresql = { module = "org.postgresql:postgresql" }
 spring-boot-docker-compose = { module = "org.springframework.boot:spring-boot-docker-compose" }
 
+common = { module = "ru.ifmo.se:common", version.ref = "common" }
 jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
 jjwt-impl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jjwt" }
 jjwt-jackson = { module = "io.jsonwebtoken:jjwt-jackson", version.ref = "jjwt" }
