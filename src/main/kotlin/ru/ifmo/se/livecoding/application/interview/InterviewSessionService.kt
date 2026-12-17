@@ -3,8 +3,10 @@ package ru.ifmo.se.livecoding.application.interview
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.livecoding.application.common.EventBus
 import ru.ifmo.se.livecoding.domain.interview.Interview
 import ru.ifmo.se.livecoding.domain.interview.InterviewBadRequestException
+import ru.ifmo.se.livecoding.domain.interview.InterviewCancelledEvent
 import ru.ifmo.se.livecoding.domain.interview.InterviewId
 import ru.ifmo.se.livecoding.domain.interview.InterviewNotFoundException
 import ru.ifmo.se.livecoding.domain.interview.InterviewNotScheduledException
@@ -16,6 +18,7 @@ import ru.ifmo.se.livecoding.domain.interview.InterviewStatus
 import ru.ifmo.se.livecoding.domain.interview.ParticipantRole
 import ru.ifmo.se.livecoding.domain.interview.RoomCloseReason
 import ru.ifmo.se.livecoding.domain.person.Person
+import ru.ifmo.se.livecoding.domain.vacancy.VacancyRepository
 import java.time.Clock
 import java.time.Instant
 
@@ -23,11 +26,13 @@ import java.time.Instant
 class InterviewSessionService(
     private val interviewRepository: InterviewRepository,
     private val interviewParticipantRepository: InterviewParticipantRepository,
+    private val vacancyRepository: VacancyRepository,
     private val interviewPolicy: InterviewPolicy,
     private val interviewDetailsAssembler: InterviewDetailsAssembler,
     private val mediaRoomGateway: MediaRoomGateway,
     private val liveCodingSettings: LiveCodingSettings,
     private val eventPublisher: ApplicationEventPublisher,
+    private val eventBus: EventBus,
     private val clock: Clock,
 ) {
     fun connect(
@@ -134,6 +139,26 @@ class InterviewSessionService(
             )
         }
         eventPublisher.publishEvent(InterviewStatusChangedEvent(interview.id, command.status))
+
+        if (command.status == InterviewStatus.CANCELLED) {
+            val participantIds =
+                interviewParticipantRepository
+                    .findByInterviewId(interview.id)
+                    .filter { it.role == ParticipantRole.MEMBER }
+                    .map { it.personId }
+                    .toSet()
+            val vacancyTitle = vacancyRepository.findById(interview.vacancyId)?.title ?: ""
+            eventBus.publish(
+                InterviewCancelledEvent(
+                    interviewId = interview.id,
+                    candidateId = interview.candidateId,
+                    teamleadId = interview.teamleadId,
+                    participantIds = participantIds,
+                    vacancyTitle = vacancyTitle,
+                    actorId = caller.id,
+                ),
+            )
+        }
 
         val updated =
             interviewRepository.findById(interview.id)
