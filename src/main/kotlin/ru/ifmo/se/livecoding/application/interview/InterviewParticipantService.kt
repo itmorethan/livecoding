@@ -3,6 +3,7 @@ package ru.ifmo.se.livecoding.application.interview
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.livecoding.application.common.EventBus
 import ru.ifmo.se.livecoding.domain.interview.InterviewId
 import ru.ifmo.se.livecoding.domain.interview.InterviewNotFoundException
 import ru.ifmo.se.livecoding.domain.interview.InterviewParticipant
@@ -22,6 +23,8 @@ import ru.ifmo.se.livecoding.domain.person.PersonRepository
 import ru.ifmo.se.livecoding.domain.vacancy.VacancyId
 import ru.ifmo.se.livecoding.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.livecoding.domain.vacancy.VacancyRepository
+import ru.ifmo.se.livecoding.domain.interview.InterviewParticipantInvitedEvent as ParticipantInvitedDomainEvent
+import ru.ifmo.se.livecoding.domain.interview.InterviewParticipantRemovedEvent as ParticipantRemovedDomainEvent
 
 @Service
 class InterviewParticipantService(
@@ -32,6 +35,7 @@ class InterviewParticipantService(
     private val teamRepository: TeamRepository,
     private val interviewPolicy: InterviewPolicy,
     private val eventPublisher: ApplicationEventPublisher,
+    private val eventBus: EventBus,
 ) {
     fun getParticipants(
         caller: Person,
@@ -75,7 +79,14 @@ class InterviewParticipantService(
             throw InterviewRoomClosedException()
         }
 
-        if (!interviewPolicy.canInvite(person, findTeam(interview.vacancyId))) {
+        val vacancy =
+            vacancyRepository.findById(interview.vacancyId)
+                ?: throw VacancyNotFoundException()
+        val team =
+            teamRepository.findById(vacancy.teamId)
+                ?: throw TeamNotFoundException()
+
+        if (!interviewPolicy.canInvite(person, team)) {
             throw InterviewParticipantConflictException(
                 "Only a team lead, a developer, a manager or HR of the company of the vacancy may be invited.",
             )
@@ -91,6 +102,15 @@ class InterviewParticipantService(
             )
 
         eventPublisher.publishEvent(InterviewParticipantInvitedEvent(interview.id, person, participant.role))
+        eventBus.publish(
+            ParticipantInvitedDomainEvent(
+                interviewId = interview.id,
+                participantId = person.id,
+                vacancyTitle = vacancy.title,
+                scheduledStart = interview.scheduledStart,
+                actorId = caller.id,
+            ),
+        )
         return InterviewParticipantDetails(participant, person)
     }
 
@@ -115,6 +135,15 @@ class InterviewParticipantService(
 
         interviewParticipantRepository.delete(interview.id, participant.personId)
         eventPublisher.publishEvent(InterviewParticipantRemovedEvent(interview.id, participant.personId))
+        val vacancyTitle = vacancyRepository.findById(interview.vacancyId)?.title ?: ""
+        eventBus.publish(
+            ParticipantRemovedDomainEvent(
+                interviewId = interview.id,
+                participantId = participant.personId,
+                vacancyTitle = vacancyTitle,
+                actorId = caller.id,
+            ),
+        )
     }
 
     private fun findTeam(vacancyId: VacancyId): Team {
